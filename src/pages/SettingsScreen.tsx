@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { User, Target, Save, LogOut, Bell } from 'lucide-react';
 import { useUser, type Role } from '../context/UserContext';
@@ -9,11 +9,17 @@ export default function SettingsScreen() {
   const [isNameSaving, setIsNameSaving] = useState(false);
   const [nameSaved, setNameSaved] = useState(false);
   const [notificationsEnabled, setNotificationsEnabled] = useState(false);
+  const nameSavedTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if ('Notification' in window) {
       setNotificationsEnabled(Notification.permission === 'granted');
     }
+    return () => {
+      if (nameSavedTimeoutRef.current) {
+        clearTimeout(nameSavedTimeoutRef.current);
+      }
+    };
   }, []);
 
   const handleEnableNotifications = async () => {
@@ -31,7 +37,10 @@ export default function SettingsScreen() {
       await updateUserName(profileName);
       setIsNameSaving(false);
       setNameSaved(true);
-      setTimeout(() => setNameSaved(false), 2000);
+      if (nameSavedTimeoutRef.current) {
+        clearTimeout(nameSavedTimeoutRef.current);
+      }
+      nameSavedTimeoutRef.current = setTimeout(() => setNameSaved(false), 2000);
     }
   };
 

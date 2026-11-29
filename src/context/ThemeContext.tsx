@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, useCallback, useMemo, type ReactNode } from 'react';
 
 type Theme = 'light' | 'dark';
 
@@ -29,18 +29,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     localStorage.setItem('fst_theme', theme);
   }, [theme]);
 
-  const toggleTheme = () => {
-    setTheme((prev) => {
-      const newTheme = prev === 'light' ? 'dark' : 'light';
-      setTimeout(() => {
-        console.log('Theme toggled to:', newTheme, 'HTML classes:', document.documentElement.className);
-      }, 0);
-      return newTheme;
-    });
-  };
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+  }, []);
+
+  const value = useMemo(() => ({ theme, toggleTheme }), [theme, toggleTheme]);
 
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme }}>
+    <ThemeContext.Provider value={value}>
       {children}
     </ThemeContext.Provider>
   );

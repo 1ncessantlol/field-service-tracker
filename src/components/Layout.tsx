@@ -1,16 +1,24 @@
 import { Routes, Route, Navigate, NavLink, useLocation, type NavLinkProps } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import TimerScreen from '../pages/TimerScreen';
-import DashboardScreen from '../pages/DashboardScreen';
-import StudentsScreen from '../pages/StudentsScreen';
-import SettingsScreen from '../pages/SettingsScreen';
-import MonthlyHistory from './MonthlyHistory';
-import { Timer, LayoutDashboard, Settings, Users, LogOut, UserCircle, Cloud, CloudOff, RefreshCw, Sun, Moon, History } from 'lucide-react';
+import { Timer, LayoutDashboard, Settings, Users, LogOut, UserCircle, Cloud, CloudOff, RefreshCw, Sun, Moon, History, Loader2 } from 'lucide-react';
 import { useUser } from '../context/UserContext';
 import { useNetwork } from '../hooks/useNetwork';
 import { useTheme } from '../context/ThemeContext';
-import { useEffect, forwardRef } from 'react';
+import { useEffect, forwardRef, lazy, Suspense } from 'react';
 import { isLastDayOfMonth } from 'date-fns';
+
+// Lazy-load non-initial route screens to shrink the initial bundle
+const DashboardScreen = lazy(() => import('../pages/DashboardScreen'));
+const StudentsScreen = lazy(() => import('../pages/StudentsScreen'));
+const SettingsScreen = lazy(() => import('../pages/SettingsScreen'));
+const MonthlyHistory = lazy(() => import('./MonthlyHistory'));
+
+const PageFallback = () => (
+  <div className="flex h-full items-center justify-center p-8">
+    <Loader2 className="w-7 h-7 text-primary animate-spin" />
+  </div>
+);
 
 const MotionNavLink = motion(forwardRef<HTMLAnchorElement, NavLinkProps>((props, ref) => <NavLink ref={ref} {...props} to={props.to} />)) as any;
 
@@ -126,10 +134,38 @@ export default function Layout() {
           <Routes location={location} key={location.pathname}>
             <Route index element={<Navigate to="/timer" replace />} />
             <Route path="timer" element={<TimerScreen />} />
-            <Route path="dashboard" element={<DashboardScreen />} />
-            <Route path="students" element={<StudentsScreen />} />
-            <Route path="history" element={<MonthlyHistory />} />
-            <Route path="settings" element={<SettingsScreen />} />
+            <Route
+              path="dashboard"
+              element={
+                <Suspense fallback={<PageFallback />}>
+                  <DashboardScreen />
+                </Suspense>
+              }
+            />
+            <Route
+              path="students"
+              element={
+                <Suspense fallback={<PageFallback />}>
+                  <StudentsScreen />
+                </Suspense>
+              }
+            />
+            <Route
+              path="history"
+              element={
+                <Suspense fallback={<PageFallback />}>
+                  <MonthlyHistory />
+                </Suspense>
+              }
+            />
+            <Route
+              path="settings"
+              element={
+                <Suspense fallback={<PageFallback />}>
+                  <SettingsScreen />
+                </Suspense>
+              }
+            />
             <Route path="*" element={<Navigate to="/timer" replace />} />
           </Routes>
         </AnimatePresence>

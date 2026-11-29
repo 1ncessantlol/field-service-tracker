@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback, useMemo, type ReactNode } from 'react';
 import { onAuthStateChanged, signOut, updateProfile, type User } from 'firebase/auth';
 import { doc, onSnapshot, setDoc, collection, query, where } from 'firebase/firestore';
 import { auth, db } from '../firebase';
@@ -162,42 +162,50 @@ export function UserProvider({ children }: { children: ReactNode }) {
     };
   }, [user?.uid]);
 
-  const setRole = (newRole: Role) => {
+  const setRole = useCallback((newRole: Role) => {
     setRoleState(newRole);
     localStorage.setItem('fst_role', newRole);
     if (user) setDoc(doc(db, 'users', user.uid), { role: newRole }, { merge: true });
-  };
+  }, [user]);
 
-  const setCustomMonthlyGoalWrapper = (val: number) => {
+  const setCustomMonthlyGoalWrapper = useCallback((val: number) => {
     setCustomMonthlyGoal(val);
     if (user) setDoc(doc(db, 'users', user.uid), { customMonthlyGoal: val }, { merge: true });
-  };
+  }, [user]);
 
-  const setCustomYearlyGoalWrapper = (val: number) => {
+  const setCustomYearlyGoalWrapper = useCallback((val: number) => {
     setCustomYearlyGoal(val);
     if (user) setDoc(doc(db, 'users', user.uid), { customYearlyGoal: val }, { merge: true });
-  };
+  }, [user]);
 
-  const logout = async () => {
+  const logout = useCallback(async () => {
     await signOut(auth);
-  };
+  }, []);
 
-  const updateUserName = async (name: string) => {
+  const updateUserName = useCallback(async (name: string) => {
     if (auth.currentUser) {
       await updateProfile(auth.currentUser, { displayName: name });
       // Trigger a re-render by shallow-copying the user object (or simply setting to auth.currentUser might work if ref changes, but cloning ensures it)
       setUser(Object.assign({}, auth.currentUser) as User);
     }
-  };
+  }, []);
+
+  const contextValue = useMemo(() => ({
+    user, loading, logout, updateUserName,
+    role, setRole,
+    customMonthlyGoal, setCustomMonthlyGoal: setCustomMonthlyGoalWrapper,
+    customYearlyGoal, setCustomYearlyGoal: setCustomYearlyGoalWrapper,
+    currentMonthlyHours, currentYearlyHours, monthlyStudies, sessions
+  }), [
+    user, loading, logout, updateUserName,
+    role, setRole,
+    customMonthlyGoal, setCustomMonthlyGoalWrapper,
+    customYearlyGoal, setCustomYearlyGoalWrapper,
+    currentMonthlyHours, currentYearlyHours, monthlyStudies, sessions
+  ]);
 
   return (
-    <UserContext.Provider value={{
-      user, loading, logout, updateUserName,
-      role, setRole,
-      customMonthlyGoal, setCustomMonthlyGoal: setCustomMonthlyGoalWrapper,
-      customYearlyGoal, setCustomYearlyGoal: setCustomYearlyGoalWrapper,
-      currentMonthlyHours, currentYearlyHours, monthlyStudies, sessions
-    }}>
+    <UserContext.Provider value={contextValue}>
       {children}
     </UserContext.Provider>
   );
