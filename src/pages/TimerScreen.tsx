@@ -3,6 +3,12 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useTimer } from '../hooks/useTimer';
 import LiveTimerDisplay from '../components/LiveTimerDisplay';
 import { Play, Square, Plus, Minus, BookOpen, Pause, Loader2, Trash2 } from 'lucide-react';
+import {
+  M3_SPRING,
+  M3_TAP,
+  M3_TRANSITION,
+  m3CardVariants,
+} from '../lib/motion';
 
 /**
  * Safe helper function for mobile haptic feedback.
@@ -110,18 +116,13 @@ export default function TimerScreen() {
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.2 }}
-      className="flex flex-col items-center justify-center min-h-full p-6 space-y-10"
-    >
+    <div className="flex flex-col items-center justify-center min-h-full p-6 space-y-10">
       <motion.div
         className="text-center"
-        initial={{ opacity: 0, scale: 0.98 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ type: 'spring', stiffness: 400, damping: 20 }}
+        custom={0}
+        variants={m3CardVariants}
+        initial="initial"
+        animate="animate"
       >
         <h1 className="text-xl font-semibold text-gray-500 dark:text-zinc-400 uppercase tracking-widest mb-2">
           Current Session
@@ -137,13 +138,12 @@ export default function TimerScreen() {
                 key="start-btn"
                 onClick={handleStartTimer}
                 disabled={isStarting}
-                initial={{ scale: 0, opacity: 0 }}
+                initial={{ scale: 0.8, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0, opacity: 0 }}
-                whileTap={isStarting ? undefined : { scale: 0.96 }}
-                whileHover={isStarting ? undefined : { scale: 1.02 }}
-                transition={{ type: 'spring', stiffness: 400, damping: 20 }}
-                className={`absolute bg-primary text-white dark:text-[#121212] hover:bg-primaryHover rounded-full w-48 h-48 flex items-center justify-center shadow-2xl z-10 ${
+                exit={{ scale: 0.8, opacity: 0 }}
+                whileTap={isStarting ? undefined : M3_TAP}
+                transition={M3_SPRING.spatialDefault}
+                className={`absolute bg-primary text-white dark:text-[#121212] hover:bg-primaryHover rounded-full w-48 h-48 flex items-center justify-center shadow-2xl z-10 m3-pressable ${
                   isStarting ? 'opacity-70 cursor-not-allowed pointer-events-none' : ''
                 }`}
                 title="Start Timer"
@@ -162,17 +162,17 @@ export default function TimerScreen() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
+                transition={M3_TRANSITION.effectsFast}
               >
                 <motion.button
                   onClick={handleTogglePauseResume}
                   disabled={isSaving}
-                  initial={{ x: 80, opacity: 0, scale: 0.5 }}
+                  initial={{ x: 56, opacity: 0, scale: 0.7 }}
                   animate={{ x: 0, opacity: 1, scale: 1 }}
-                  exit={{ x: 80, opacity: 0, scale: 0.5 }}
-                  whileTap={isSaving ? undefined : { scale: 0.95 }}
-                  whileHover={isSaving ? undefined : { scale: 1.05 }}
-                  transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-                  className={`w-32 h-32 rounded-full shadow-xl flex items-center justify-center border-4 transition-colors duration-300 ease-in-out ${
+                  exit={{ x: 56, opacity: 0, scale: 0.7 }}
+                  whileTap={isSaving ? undefined : M3_TAP}
+                  transition={M3_SPRING.spatialDefault}
+                  className={`w-32 h-32 rounded-full shadow-xl flex items-center justify-center border-4 m3-pressable ${
                     isSaving ? 'opacity-50 cursor-not-allowed pointer-events-none ' : ''
                   }${
                     status === 'paused'
@@ -194,13 +194,12 @@ export default function TimerScreen() {
                 <motion.button
                   onClick={handleStopTimer}
                   disabled={isSaving}
-                  initial={{ x: -80, opacity: 0, scale: 0.5 }}
+                  initial={{ x: -56, opacity: 0, scale: 0.7 }}
                   animate={{ x: 0, opacity: 1, scale: 1 }}
-                  exit={{ x: -80, opacity: 0, scale: 0.5 }}
-                  whileTap={isSaving ? undefined : { scale: 0.95 }}
-                  whileHover={isSaving ? undefined : { scale: 1.05 }}
-                  transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-                  className={`w-32 h-32 rounded-full shadow-xl flex items-center justify-center bg-white dark:bg-[#1e1e1e] border-4 border-danger text-danger hover:bg-red-50 dark:hover:bg-red-900/10 transition-colors ${
+                  exit={{ x: -56, opacity: 0, scale: 0.7 }}
+                  whileTap={isSaving ? undefined : M3_TAP}
+                  transition={M3_SPRING.spatialDefault}
+                  className={`w-32 h-32 rounded-full shadow-xl flex items-center justify-center bg-white dark:bg-[#1e1e1e] border-4 border-danger text-danger hover:bg-red-50 dark:hover:bg-red-900/10 m3-pressable ${
                     isSaving ? 'opacity-50 cursor-not-allowed pointer-events-none' : ''
                   }`}
                   title="Stop & Save Session"
@@ -226,8 +225,9 @@ export default function TimerScreen() {
               initial={{ opacity: 0, y: -6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.15 }}
-              className="mt-2 inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-gray-500 dark:text-zinc-400 hover:text-danger dark:hover:text-danger hover:bg-red-50 dark:hover:bg-red-900/10 transition-colors disabled:opacity-50"
+              whileTap={M3_TAP}
+              transition={M3_TRANSITION.effectsFast}
+              className="mt-2 inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-gray-500 dark:text-zinc-400 hover:text-danger dark:hover:text-danger hover:bg-red-50 dark:hover:bg-red-900/10 m3-pressable disabled:opacity-50"
               title="Discard Session"
               aria-label="Discard session without saving"
             >
@@ -240,9 +240,10 @@ export default function TimerScreen() {
 
       <motion.div
         className="w-full max-w-sm bg-white dark:bg-[#1e1e1e] rounded-2xl p-6 shadow-lg border border-gray-200 dark:border-zinc-800"
-        initial={{ opacity: 0, scale: 0.98 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ type: 'spring', stiffness: 400, damping: 20, delay: 0.05 }}
+        custom={1}
+        variants={m3CardVariants}
+        initial="initial"
+        animate="animate"
       >
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center space-x-2">
@@ -256,25 +257,23 @@ export default function TimerScreen() {
           <motion.button
             onClick={() => setStudies(Math.max(0, studies - 1))}
             disabled={isSaving}
-            whileTap={isSaving ? undefined : { scale: 0.96 }}
-            whileHover={isSaving ? undefined : { scale: 1.02 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 20 }}
-            className="flex-1 flex items-center justify-center py-3 bg-gray-100 dark:bg-zinc-900 rounded-xl hover:bg-gray-200 dark:hover:bg-zinc-800 transition-colors text-gray-900 dark:text-white disabled:opacity-50 disabled:cursor-not-allowed"
+            whileTap={isSaving ? undefined : M3_TAP}
+            transition={M3_SPRING.press}
+            className="flex-1 flex items-center justify-center py-3 bg-gray-100 dark:bg-zinc-900 rounded-xl hover:bg-gray-200 dark:hover:bg-zinc-800 m3-pressable text-gray-900 dark:text-white disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Minus className="w-6 h-6" />
           </motion.button>
           <motion.button
             onClick={() => setStudies(studies + 1)}
             disabled={isSaving}
-            whileTap={isSaving ? undefined : { scale: 0.96 }}
-            whileHover={isSaving ? undefined : { scale: 1.02 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 20 }}
-            className="flex-1 flex items-center justify-center py-3 bg-primary rounded-xl hover:bg-primaryHover transition-colors text-white dark:text-[#121212] disabled:opacity-50 disabled:cursor-not-allowed"
+            whileTap={isSaving ? undefined : M3_TAP}
+            transition={M3_SPRING.press}
+            className="flex-1 flex items-center justify-center py-3 bg-primary rounded-xl hover:bg-primaryHover m3-pressable text-white dark:text-[#121212] disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Plus className="w-6 h-6" />
           </motion.button>
         </div>
       </motion.div>
-    </motion.div>
+    </div>
   );
 }

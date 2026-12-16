@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { User, Target, Save, LogOut, Bell } from 'lucide-react';
 import { useUser, type Role } from '../context/UserContext';
+import { M3_SPRING, M3_TAP, m3CardVariants } from '../lib/motion';
 
 export default function SettingsScreen() {
   const { user, role, setRole, customMonthlyGoal, setCustomMonthlyGoal, customYearlyGoal, setCustomYearlyGoal, logout, updateUserName } = useUser();
@@ -79,20 +80,15 @@ export default function SettingsScreen() {
   };
 
   return (
-    <motion.div 
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.2 }}
-      className="p-6 space-y-8 min-h-full pb-24"
-    >
+    <div className="p-6 space-y-8 min-h-full pb-8 max-w-2xl mx-auto w-full">
       <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Settings</h1>
 
       {/* Profile Settings */}
       <motion.div 
-        initial={{ opacity: 0, scale: 0.98 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ type: "spring", stiffness: 400, damping: 20, delay: 0.05 }}
+        custom={0}
+        variants={m3CardVariants}
+        initial="initial"
+        animate="animate"
         className="bg-white dark:bg-[#1e1e1e] rounded-2xl p-6 shadow-lg border border-gray-200 dark:border-zinc-800 space-y-6"
       >
         <div className="flex items-center space-x-3 text-gray-900 dark:text-white mb-4">
@@ -113,10 +109,9 @@ export default function SettingsScreen() {
             <motion.button 
               onClick={handleSaveName}
               disabled={isNameSaving || profileName === (user?.displayName || '')}
-              whileTap={{ scale: 0.96 }}
-              whileHover={{ scale: 1.02 }}
-              transition={{ type: "spring", stiffness: 400, damping: 20 }}
-              className={`w-full sm:w-auto px-6 py-3 font-bold rounded-lg transition-colors text-sm shadow-md whitespace-nowrap
+              whileTap={M3_TAP}
+              transition={M3_SPRING.press}
+              className={`w-full sm:w-auto px-6 py-3 font-bold rounded-lg m3-pressable text-sm shadow-md whitespace-nowrap
                 ${nameSaved 
                   ? 'bg-green-500 text-white hover:bg-green-600' 
                   : 'bg-primary text-white dark:text-[#121212] hover:bg-primaryHover disabled:opacity-50'
@@ -130,9 +125,10 @@ export default function SettingsScreen() {
 
       {/* Role Selection */}
       <motion.div 
-        initial={{ opacity: 0, scale: 0.98 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ type: "spring", stiffness: 400, damping: 20, delay: 0.1 }}
+        custom={1}
+        variants={m3CardVariants}
+        initial="initial"
+        animate="animate"
         className="bg-white dark:bg-[#1e1e1e] rounded-2xl p-6 shadow-lg border border-gray-200 dark:border-zinc-800 space-y-6"
       >
         <div className="flex items-center space-x-3 text-gray-900 dark:text-white mb-4">
@@ -142,7 +138,7 @@ export default function SettingsScreen() {
         
         <div className="space-y-3">
           {(['Publisher', 'Auxiliary Pioneer', 'Regular Pioneer', 'Custom'] as Role[]).map((r) => (
-            <label key={r} className="flex items-center space-x-3 p-3 rounded-lg bg-gray-100 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 cursor-pointer hover:border-primary transition">
+            <label key={r} className="flex items-center space-x-3 p-3 rounded-lg bg-gray-100 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 cursor-pointer hover:border-primary m3-pressable">
               <input 
                 type="radio" 
                 name="role" 
@@ -159,10 +155,11 @@ export default function SettingsScreen() {
 
       {/* Custom Goals (Visible only if Custom) */}
       <motion.div 
-        initial={{ opacity: 0, scale: 0.98 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ type: "spring", stiffness: 400, damping: 20, delay: 0.15 }}
-        className={`bg-white dark:bg-[#1e1e1e] rounded-2xl p-6 shadow-lg border border-gray-200 dark:border-zinc-800 space-y-6 transition-opacity duration-300 ${role === 'Custom' ? 'opacity-100' : 'opacity-50 pointer-events-none'}`}
+        custom={2}
+        variants={m3CardVariants}
+        initial="initial"
+        animate="animate"
+        className={`bg-white dark:bg-[#1e1e1e] rounded-2xl p-6 shadow-lg border border-gray-200 dark:border-zinc-800 space-y-6 transition-opacity duration-200 ${role === 'Custom' ? 'opacity-100' : 'opacity-50 pointer-events-none'}`}
       >
         <div className="flex items-center space-x-3 text-gray-900 dark:text-white mb-4">
           <Target className="w-6 h-6 text-primary" />
@@ -202,9 +199,10 @@ export default function SettingsScreen() {
 
       {/* Notifications */}
       <motion.div 
-        initial={{ opacity: 0, scale: 0.98 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ type: "spring", stiffness: 400, damping: 20, delay: 0.2 }}
+        custom={3}
+        variants={m3CardVariants}
+        initial="initial"
+        animate="animate"
         className="bg-white dark:bg-[#1e1e1e] rounded-2xl p-6 shadow-lg border border-gray-200 dark:border-zinc-800 space-y-6"
       >
         <div className="flex items-center space-x-3 text-gray-900 dark:text-white mb-4">
@@ -218,10 +216,9 @@ export default function SettingsScreen() {
           ) : (
             <motion.button
               onClick={handleEnableNotifications}
-              whileTap={{ scale: 0.96 }}
-              whileHover={{ scale: 1.02 }}
-              transition={{ type: "spring", stiffness: 400, damping: 20 }}
-              className="px-4 py-2 bg-primary text-white dark:text-[#121212] font-bold rounded-lg hover:bg-primaryHover transition-colors text-sm shadow-md"
+              whileTap={M3_TAP}
+              transition={M3_SPRING.press}
+              className="px-4 py-2 bg-primary text-white dark:text-[#121212] font-bold rounded-lg hover:bg-primaryHover m3-pressable text-sm shadow-md"
             >
               Enable
             </motion.button>
@@ -232,10 +229,9 @@ export default function SettingsScreen() {
       <div className="space-y-4">
         <motion.button 
           onClick={handleSave}
-          whileTap={{ scale: 0.96 }}
-          whileHover={{ scale: 1.02 }}
-          transition={{ type: "spring", stiffness: 400, damping: 20 }}
-          className="w-full py-4 bg-primary text-white dark:text-[#121212] font-bold text-lg rounded-xl hover:bg-primaryHover transition-colors flex items-center justify-center space-x-2"
+          whileTap={M3_TAP}
+          transition={M3_SPRING.press}
+          className="w-full py-4 bg-primary text-white dark:text-[#121212] font-bold text-lg rounded-xl hover:bg-primaryHover m3-pressable flex items-center justify-center space-x-2"
         >
           <Save className="w-5 h-5" />
           <span>Save Settings</span>
@@ -243,15 +239,14 @@ export default function SettingsScreen() {
 
         <motion.button 
           onClick={logout}
-          whileTap={{ scale: 0.96 }}
-          whileHover={{ scale: 1.02 }}
-          transition={{ type: "spring", stiffness: 400, damping: 20 }}
-          className="w-full py-4 bg-white dark:bg-[#1e1e1e] text-danger font-bold text-lg rounded-xl hover:bg-gray-50 dark:hover:bg-zinc-800 transition-colors flex items-center justify-center space-x-2 border border-danger/30"
+          whileTap={M3_TAP}
+          transition={M3_SPRING.press}
+          className="w-full py-4 bg-white dark:bg-[#1e1e1e] text-danger font-bold text-lg rounded-xl hover:bg-gray-50 dark:hover:bg-zinc-800 m3-pressable flex items-center justify-center space-x-2 border border-danger/30"
         >
           <LogOut className="w-5 h-5" />
           <span>Log Out</span>
         </motion.button>
       </div>
-    </motion.div>
+    </div>
   );
 }

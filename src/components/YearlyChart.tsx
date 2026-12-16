@@ -1,9 +1,10 @@
 import { memo, useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
+import { LayoutGroup, motion } from 'framer-motion';
 import { BarChart as BarChartIcon } from 'lucide-react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip } from 'recharts';
 import { format } from 'date-fns';
 import type { Session } from '../context/UserContext';
+import { M3_SPRING, m3CardVariants } from '../lib/motion';
 
 type YearMode = 'service' | 'calendar';
 
@@ -104,9 +105,10 @@ const YearlyChart = memo(function YearlyChart({
 
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.98 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ type: 'spring', stiffness: 400, damping: 20, delay: 0.15 }}
+      custom={2}
+      variants={m3CardVariants}
+      initial="initial"
+      animate="animate"
       className="bg-white dark:bg-[#1e1e1e] rounded-2xl p-6 shadow-lg border border-gray-200 dark:border-zinc-800 space-y-4"
     >
       {/* Header with Title */}
@@ -115,31 +117,37 @@ const YearlyChart = memo(function YearlyChart({
         <h2 className="text-lg font-semibold">Hours Distribution</h2>
       </div>
 
-      {/* Segmented Pill Toggle */}
-      <div className="flex items-center bg-gray-100 dark:bg-zinc-900 rounded-full p-1 border border-gray-200 dark:border-zinc-800">
-        <button
-          type="button"
-          onClick={() => handleYearModeSwitch('service')}
-          className={`flex-1 text-xs py-2 px-3 rounded-full transition-all duration-200 ${
-            yearMode === 'service'
-              ? 'bg-primary text-zinc-950 font-bold shadow-sm'
-              : 'text-gray-500 dark:text-zinc-400 font-semibold hover:text-gray-900 dark:hover:text-white'
-          }`}
-        >
-          Service Year
-        </button>
-        <button
-          type="button"
-          onClick={() => handleYearModeSwitch('calendar')}
-          className={`flex-1 text-xs py-2 px-3 rounded-full transition-all duration-200 ${
-            yearMode === 'calendar'
-              ? 'bg-primary text-zinc-950 font-bold shadow-sm'
-              : 'text-gray-500 dark:text-zinc-400 font-semibold hover:text-gray-900 dark:hover:text-white'
-          }`}
-        >
-          Calendar Year
-        </button>
-      </div>
+      {/* M3 Gliding Segmented Pill Toggle */}
+      <LayoutGroup id="year-mode-toggle">
+        <div className="relative flex items-center bg-gray-100 dark:bg-zinc-900 rounded-full p-1 border border-gray-200 dark:border-zinc-800">
+          {(['service', 'calendar'] as const).map((mode) => {
+            const isSelected = yearMode === mode;
+            return (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => handleYearModeSwitch(mode)}
+                className={`relative flex-1 text-xs py-2 px-3 rounded-full m3-pressable select-none ${
+                  isSelected
+                    ? 'text-zinc-950 font-bold'
+                    : 'text-gray-500 dark:text-zinc-400 font-semibold hover:text-gray-900 dark:hover:text-white'
+                }`}
+              >
+                {isSelected && (
+                  <motion.span
+                    layoutId="yearModeTogglePill"
+                    transition={M3_SPRING.spatialFast}
+                    className="absolute inset-0 rounded-full bg-primary shadow-sm"
+                  />
+                )}
+                <span className="relative z-10">
+                  {mode === 'service' ? 'Service Year' : 'Calendar Year'}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </LayoutGroup>
 
       {/* Active Year Label */}
       <p className="text-[11px] font-medium text-gray-400 dark:text-zinc-500 tracking-wide uppercase text-center">

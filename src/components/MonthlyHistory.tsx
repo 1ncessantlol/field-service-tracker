@@ -6,6 +6,12 @@ import { useUser } from '../context/UserContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Edit2, Trash2, Share } from 'lucide-react';
 import type { EditableSession } from './EditSessionModal';
+import {
+  M3_SPRING,
+  M3_TAP,
+  m3CardVariants,
+  m3ListItemVariants,
+} from '../lib/motion';
 
 const EditSessionModal = lazy(() => import('./EditSessionModal'));
 
@@ -153,7 +159,7 @@ const MonthlyHistory = memo(function MonthlyHistory() {
   const groupKeys = Object.keys(groupedReports);
 
   return (
-    <div className="space-y-6 p-4 max-w-2xl mx-auto w-full pb-24 relative">
+    <div className="space-y-6 p-4 sm:p-6 max-w-2xl mx-auto w-full pb-8 relative">
       <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">Monthly History</h2>
 
       {groupKeys.length === 0 ? (
@@ -161,11 +167,15 @@ const MonthlyHistory = memo(function MonthlyHistory() {
           No sessions logged yet.
         </div>
       ) : (
-        groupKeys.map((monthYear) => {
+        groupKeys.map((monthYear, index) => {
           const group = groupedReports[monthYear];
           return (
-            <div
+            <motion.div
               key={monthYear}
+              custom={index}
+              variants={m3CardVariants}
+              initial="initial"
+              animate="animate"
               className="bg-white dark:bg-[#1e1e1e] rounded-xl shadow-sm border border-gray-100 dark:border-zinc-800 overflow-hidden"
             >
               <div className="bg-gray-50 dark:bg-zinc-800/50 px-4 py-3 flex justify-between items-center border-b border-gray-100 dark:border-zinc-800">
@@ -177,9 +187,10 @@ const MonthlyHistory = memo(function MonthlyHistory() {
                     {group.totalHours.toFixed(1)} hrs
                   </span>
                   <motion.button
-                    whileTap={{ scale: 0.9 }}
+                    whileTap={M3_TAP}
+                    transition={M3_SPRING.press}
                     onClick={() => handleShare(monthYear, group)}
-                    className="p-1.5 bg-gray-200 dark:bg-zinc-700 text-gray-700 dark:text-gray-200 rounded-full hover:bg-gray-300 dark:hover:bg-zinc-600 transition-colors"
+                    className="p-1.5 bg-gray-200 dark:bg-zinc-700 text-gray-700 dark:text-gray-200 rounded-full hover:bg-gray-300 dark:hover:bg-zinc-600 m3-pressable"
                     title="Share Report"
                   >
                     <Share className="w-4 h-4" />
@@ -187,7 +198,7 @@ const MonthlyHistory = memo(function MonthlyHistory() {
                 </div>
               </div>
               <div className="divide-y divide-gray-100 dark:divide-zinc-800/50">
-                <AnimatePresence initial={false}>
+                <AnimatePresence initial={false} mode="popLayout">
                   {group.records.map((report) => {
                     const dateObj = report.manualDate
                       ? new Date(report.manualDate + 'T12:00:00')
@@ -195,10 +206,11 @@ const MonthlyHistory = memo(function MonthlyHistory() {
 
                     return (
                       <motion.div
-                        layout
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, height: 0, overflow: 'hidden' }}
+                        layout="position"
+                        variants={m3ListItemVariants}
+                        initial="initial"
+                        animate="animate"
+                        exit="exit"
                         key={report.id}
                         className="p-4 flex justify-between items-center hover:bg-gray-50 dark:hover:bg-zinc-800/30 transition-colors"
                       >
@@ -218,16 +230,18 @@ const MonthlyHistory = memo(function MonthlyHistory() {
                           )}
                           <div className="flex items-center space-x-1">
                             <motion.button
-                              whileTap={{ scale: 0.9 }}
+                              whileTap={M3_TAP}
+                              transition={M3_SPRING.press}
                               onClick={() => handleEditSession(report)}
-                              className="p-2 text-gray-500 dark:text-zinc-400 hover:text-primary transition-colors"
+                              className="p-2 rounded-full text-gray-500 dark:text-zinc-400 hover:text-primary hover:bg-primary/10 m3-pressable"
                             >
                               <Edit2 className="w-4 h-4" />
                             </motion.button>
                             <motion.button
-                              whileTap={{ scale: 0.9 }}
+                              whileTap={M3_TAP}
+                              transition={M3_SPRING.press}
                               onClick={() => handleDeleteSession(report.id)}
-                              className="p-2 text-gray-500 dark:text-zinc-400 hover:text-danger transition-colors"
+                              className="p-2 rounded-full text-gray-500 dark:text-zinc-400 hover:text-danger hover:bg-red-500/10 m3-pressable"
                             >
                               <Trash2 className="w-4 h-4" />
                             </motion.button>
@@ -238,7 +252,7 @@ const MonthlyHistory = memo(function MonthlyHistory() {
                   })}
                 </AnimatePresence>
               </div>
-            </div>
+            </motion.div>
           );
         })
       )}

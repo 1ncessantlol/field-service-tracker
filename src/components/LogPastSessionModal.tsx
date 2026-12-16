@@ -1,10 +1,17 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Loader2, Calendar, Clock, BookOpen } from 'lucide-react';
 import { useUser } from '../context/UserContext';
 import { db } from '../firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { format } from 'date-fns';
+import {
+  M3_SPRING,
+  M3_TAP,
+  m3DialogVariants,
+  m3ScrimVariants,
+} from '../lib/motion';
 
 interface LogPastSessionModalProps {
   isOpen: boolean;
@@ -123,22 +130,23 @@ export default function LogPastSessionModal({
     }
   };
 
-  return (
+  const modalContent = (
     <AnimatePresence>
       {isOpen && (
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
+          variants={m3ScrimVariants}
+          initial="initial"
+          animate="animate"
+          exit="exit"
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/50 dark:bg-black/80 backdrop-blur-sm"
           onClick={handleClose}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 15 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 15 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-            className="bg-white dark:bg-[#1e1e1e] rounded-3xl p-6 w-full max-w-sm shadow-2xl border border-gray-200 dark:border-zinc-800"
+            variants={m3DialogVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="bg-white dark:bg-[#1e1e1e] rounded-3xl p-6 w-full max-w-sm shadow-2xl border border-gray-200 dark:border-zinc-800 will-change-transform"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex justify-between items-center mb-6">
@@ -240,10 +248,9 @@ export default function LogPastSessionModal({
               <motion.button
                 type="submit"
                 disabled={isSubmittingManual}
-                whileTap={isSubmittingManual ? undefined : { scale: 0.96 }}
-                whileHover={isSubmittingManual ? undefined : { scale: 1.02 }}
-                transition={{ type: 'spring', stiffness: 400, damping: 20 }}
-                className="w-full py-3.5 mt-2 bg-primary text-white dark:text-[#121212] font-bold rounded-xl hover:bg-primaryHover transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2 shadow-md"
+                whileTap={isSubmittingManual ? undefined : M3_TAP}
+                transition={M3_SPRING.press}
+                className="w-full py-3.5 mt-2 bg-primary text-white dark:text-[#121212] font-bold rounded-xl hover:bg-primaryHover m3-pressable disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2 shadow-md"
               >
                 {isSubmittingManual ? (
                   <>
@@ -260,4 +267,7 @@ export default function LogPastSessionModal({
       )}
     </AnimatePresence>
   );
+
+  if (typeof document === 'undefined') return modalContent;
+  return createPortal(modalContent, document.body);
 }

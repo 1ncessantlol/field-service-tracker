@@ -8,6 +8,13 @@ import { format } from 'date-fns';
 import { useTheme } from '../context/ThemeContext';
 import PaceCalculator from '../components/PaceCalculator';
 import RecentActivityList from '../components/RecentActivityList';
+import {
+  M3_DURATION,
+  M3_EASING,
+  M3_SPRING,
+  M3_TAP,
+  m3CardVariants,
+} from '../lib/motion';
 
 // Lazy-load heavy non-initial chart (recharts) and manual log modal
 const YearlyChart = lazy(() => import('../components/YearlyChart'));
@@ -143,13 +150,7 @@ export default function DashboardScreen() {
   }, [isGoalReached]);
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.2 }}
-      className="p-6 space-y-8 min-h-full pb-24"
-    >
+    <div className="p-6 space-y-8 min-h-full pb-8 max-w-2xl mx-auto w-full">
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
@@ -161,10 +162,9 @@ export default function DashboardScreen() {
         <div className="flex space-x-3 items-center">
           <motion.button
             onClick={handleOpenPastSessionModal}
-            whileTap={{ scale: 0.96 }}
-            whileHover={{ scale: 1.02 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 20 }}
-            className="h-12 px-4 flex items-center space-x-1.5 bg-white dark:bg-[#1e1e1e] rounded-full text-xs font-semibold text-gray-900 dark:text-white hover:text-primary transition-colors border border-gray-200 dark:border-zinc-800 shadow-sm"
+            whileTap={M3_TAP}
+            transition={M3_SPRING.press}
+            className="h-12 px-4 flex items-center space-x-1.5 bg-white dark:bg-[#1e1e1e] rounded-full text-xs font-semibold text-gray-900 dark:text-white hover:text-primary m3-pressable border border-gray-200 dark:border-zinc-800 shadow-sm"
             title="Log Past Session"
             aria-label="Log Past Session"
           >
@@ -173,10 +173,9 @@ export default function DashboardScreen() {
           </motion.button>
           <motion.button
             onClick={handleShare}
-            whileTap={{ scale: 0.96 }}
-            whileHover={{ scale: 1.02 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 20 }}
-            className="w-12 h-12 flex items-center justify-center bg-white dark:bg-[#1e1e1e] rounded-full text-gray-900 dark:text-white hover:text-primary transition-colors border border-gray-200 dark:border-zinc-800 shadow-sm"
+            whileTap={M3_TAP}
+            transition={M3_SPRING.press}
+            className="w-12 h-12 flex items-center justify-center bg-white dark:bg-[#1e1e1e] rounded-full text-gray-900 dark:text-white hover:text-primary m3-pressable border border-gray-200 dark:border-zinc-800 shadow-sm"
             title="Share Report"
             aria-label="Share Report"
           >
@@ -199,10 +198,10 @@ export default function DashboardScreen() {
       <AnimatePresence>
         {isGoalReached && (
           <motion.div
-            initial={{ opacity: 0, y: -20, scale: 0.95 }}
+            initial={{ opacity: 0, y: -12, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.95, height: 0, marginBottom: 0 }}
-            transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+            exit={{ opacity: 0, y: -8, scale: 0.97 }}
+            transition={{ duration: M3_DURATION.medium1, ease: M3_EASING.emphasizedDecelerate }}
             className="relative overflow-hidden bg-gradient-to-r from-amber-500 via-orange-500 to-yellow-500 rounded-2xl p-6 shadow-xl shadow-amber-500/20 text-white mb-8"
           >
             <div className="absolute -right-4 -top-4 opacity-20 transform rotate-12 pointer-events-none">
@@ -230,9 +229,10 @@ export default function DashboardScreen() {
       {/* Monthly Progress */}
       {showHours && (
         <motion.div
-          initial={{ opacity: 0, scale: 0.98 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ type: 'spring', stiffness: 400, damping: 20, delay: 0.05 }}
+          custom={0}
+          variants={m3CardVariants}
+          initial="initial"
+          animate="animate"
           className="bg-white dark:bg-[#1e1e1e] rounded-2xl p-6 shadow-lg border border-gray-200 dark:border-zinc-800 space-y-4"
         >
           <div className="flex items-center justify-between mb-2">
@@ -245,11 +245,11 @@ export default function DashboardScreen() {
             </span>
           </div>
 
-          {/* Progress Bar */}
+          {/* GPU-Composited Progress Bar */}
           <div className="h-4 w-full bg-gray-100 dark:bg-zinc-900 rounded-full overflow-hidden">
             <div
-              className="h-full bg-primary transition-all duration-1000 ease-out"
-              style={{ width: `${monthlyPercentage}%` }}
+              className="h-full w-full bg-primary origin-left transition-transform duration-500 ease-[var(--m3-ease-emphasized)] will-change-transform"
+              style={{ transform: `scaleX(${monthlyPercentage / 100})` }}
             />
           </div>
           <p className="text-xs text-gray-500 dark:text-zinc-400 text-right">
@@ -267,9 +267,10 @@ export default function DashboardScreen() {
       {/* Yearly Progress */}
       {showHours && showYearly && (
         <motion.div
-          initial={{ opacity: 0, scale: 0.98 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ type: 'spring', stiffness: 400, damping: 20, delay: 0.1 }}
+          custom={1}
+          variants={m3CardVariants}
+          initial="initial"
+          animate="animate"
           className="bg-white dark:bg-[#1e1e1e] rounded-2xl p-6 shadow-lg border border-gray-200 dark:border-zinc-800 space-y-4"
         >
           <div className="flex items-center justify-between mb-2">
@@ -282,11 +283,11 @@ export default function DashboardScreen() {
             </span>
           </div>
 
-          {/* Progress Bar */}
+          {/* GPU-Composited Progress Bar */}
           <div className="h-4 w-full bg-gray-100 dark:bg-zinc-900 rounded-full overflow-hidden">
             <div
-              className="h-full bg-primary transition-all duration-1000 ease-out"
-              style={{ width: `${yearlyPercentage}%` }}
+              className="h-full w-full bg-primary origin-left transition-transform duration-500 ease-[var(--m3-ease-emphasized)] will-change-transform"
+              style={{ transform: `scaleX(${yearlyPercentage / 100})` }}
             />
           </div>
         </motion.div>
@@ -301,9 +302,10 @@ export default function DashboardScreen() {
 
       {/* Stats Grid */}
       <motion.div
-        initial={{ opacity: 0, scale: 0.98 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ type: 'spring', stiffness: 400, damping: 20, delay: 0.2 }}
+        custom={3}
+        variants={m3CardVariants}
+        initial="initial"
+        animate="animate"
         className={`grid gap-4 ${showHours ? 'grid-cols-2' : 'grid-cols-1'}`}
       >
         {showHours && (
@@ -334,6 +336,6 @@ export default function DashboardScreen() {
         showHours={showHours}
         onDeleteSession={handleDeleteSession}
       />
-    </motion.div>
+    </div>
   );
 }

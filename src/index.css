@@ -1,3 +1,46 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  :root {
+    /* Material Design 3 Motion Tokens */
+    --m3-ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+    --m3-ease-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+    --m3-ease-emphasized-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
+    --m3-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+    --m3-duration-short: 150ms;
+    --m3-duration-medium: 250ms;
+    --m3-duration-long: 400ms;
+  }
+}
+
+@layer components {
+  /* Tactile M3 press feedback (GPU-composited transform & opacity/colors) */
+  .m3-pressable {
+    transition-property: transform, background-color, border-color, color, opacity, box-shadow;
+    transition-duration: var(--m3-duration-short);
+    transition-timing-function: var(--m3-ease-standard);
+    will-change: transform;
+  }
+
+  .m3-pressable:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+
+/* Respect OS / Browser Reduced Motion Preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .m3-pressable:active:not(:disabled) {
+    transform: none !important;
+  }
+}

@@ -1,8 +1,15 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Loader2 } from 'lucide-react';
 import { doc, updateDoc } from 'firebase/firestore';
 import { db } from '../firebase';
+import {
+  M3_SPRING,
+  M3_TAP,
+  m3DialogVariants,
+  m3ScrimVariants,
+} from '../lib/motion';
 
 export interface EditableSession {
   id: string;
@@ -90,22 +97,23 @@ export default function EditSessionModal({
     }
   };
 
-  return (
+  const modalContent = (
     <AnimatePresence>
       {session && (
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
+          variants={m3ScrimVariants}
+          initial="initial"
+          animate="animate"
+          exit="exit"
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/50 dark:bg-black/80 backdrop-blur-sm"
           onClick={onClose}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.9 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 20 }}
-            className="bg-white dark:bg-[#1e1e1e] rounded-3xl p-6 w-full max-w-sm shadow-2xl border border-gray-200 dark:border-zinc-800"
+            variants={m3DialogVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="bg-white dark:bg-[#1e1e1e] rounded-3xl p-6 w-full max-w-sm shadow-2xl border border-gray-200 dark:border-zinc-800 will-change-transform"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex justify-between items-center mb-6">
@@ -173,10 +181,9 @@ export default function EditSessionModal({
               <motion.button
                 type="submit"
                 disabled={isLogging}
-                whileTap={{ scale: 0.96 }}
-                whileHover={{ scale: 1.02 }}
-                transition={{ type: 'spring', stiffness: 400, damping: 20 }}
-                className="w-full py-4 mt-2 bg-primary text-white dark:text-[#121212] font-bold rounded-xl hover:bg-primaryHover transition-colors disabled:opacity-50 flex items-center justify-center space-x-2"
+                whileTap={isLogging ? undefined : M3_TAP}
+                transition={M3_SPRING.press}
+                className="w-full py-4 mt-2 bg-primary text-white dark:text-[#121212] font-bold rounded-xl hover:bg-primaryHover m3-pressable disabled:opacity-50 flex items-center justify-center space-x-2"
               >
                 {isLogging ? <Loader2 className="w-5 h-5 animate-spin" /> : <span>Save Changes</span>}
               </motion.button>
@@ -186,4 +193,7 @@ export default function EditSessionModal({
       )}
     </AnimatePresence>
   );
+
+  if (typeof document === 'undefined') return modalContent;
+  return createPortal(modalContent, document.body);
 }

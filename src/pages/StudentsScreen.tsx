@@ -4,6 +4,12 @@ import { useUser } from '../context/UserContext';
 import { db } from '../firebase';
 import { collection, query, where, onSnapshot, addDoc, serverTimestamp, doc, updateDoc, deleteDoc } from 'firebase/firestore';
 import { Users, Plus, Phone, Calendar, Loader2, Edit2, Trash2, X } from 'lucide-react';
+import {
+  M3_SPRING,
+  M3_TAP,
+  m3DialogVariants,
+  m3ListItemVariants,
+} from '../lib/motion';
 
 interface Student {
   id: string;
@@ -132,13 +138,7 @@ export default function StudentsScreen() {
   }
 
   return (
-    <motion.div 
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.2 }}
-      className="p-6 space-y-6 min-h-full pb-24"
-    >
+    <div className="p-6 space-y-6 min-h-full pb-8 max-w-2xl mx-auto w-full">
       <div className="flex justify-between items-center">
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Students</h1>
         <motion.button 
@@ -149,10 +149,9 @@ export default function StudentsScreen() {
               setShowForm(true);
             }
           }}
-          whileTap={{ scale: 0.96 }}
-          whileHover={{ scale: 1.02 }}
-          transition={{ type: "spring", stiffness: 400, damping: 20 }}
-          className="p-3 bg-primary text-white dark:text-[#121212] rounded-full hover:bg-primaryHover transition-colors shadow-lg"
+          whileTap={M3_TAP}
+          transition={M3_SPRING.press}
+          className="p-3 bg-primary text-white dark:text-[#121212] rounded-full hover:bg-primaryHover m3-pressable shadow-lg"
         >
           {showForm ? <X className="w-6 h-6" /> : <Plus className="w-6 h-6" />}
         </motion.button>
@@ -161,10 +160,10 @@ export default function StudentsScreen() {
       <AnimatePresence>
       {showForm && (
         <motion.form 
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.9 }}
-          transition={{ type: "spring", stiffness: 400, damping: 20 }}
+          variants={m3DialogVariants}
+          initial="initial"
+          animate="animate"
+          exit="exit"
           onSubmit={handleAddStudent} 
           className="bg-white dark:bg-[#1e1e1e] rounded-2xl p-6 shadow-lg border border-gray-200 dark:border-zinc-800 space-y-4"
         >
@@ -213,10 +212,9 @@ export default function StudentsScreen() {
           <motion.button 
             type="submit" 
             disabled={isSubmitting}
-            whileTap={{ scale: 0.96 }}
-            whileHover={{ scale: 1.02 }}
-            transition={{ type: "spring", stiffness: 400, damping: 20 }}
-            className="w-full py-3 bg-primary text-white dark:text-[#121212] font-bold rounded-xl hover:bg-primaryHover transition-colors disabled:opacity-50 flex items-center justify-center space-x-2"
+            whileTap={isSubmitting ? undefined : M3_TAP}
+            transition={M3_SPRING.press}
+            className="w-full py-3 bg-primary text-white dark:text-[#121212] font-bold rounded-xl hover:bg-primaryHover m3-pressable disabled:opacity-50 flex items-center justify-center space-x-2"
           >
             {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : <span>Save Student</span>}
           </motion.button>
@@ -232,31 +230,33 @@ export default function StudentsScreen() {
             <p className="text-sm mt-1">Tap the + button to add one.</p>
           </div>
         ) : (
-          <AnimatePresence initial={false}>
+          <AnimatePresence initial={false} mode="popLayout">
             {students?.map((student) => (
               <motion.div 
                 key={student.id} 
-                layout
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95, height: 0, marginBottom: 0 }}
-                transition={{ type: "spring", stiffness: 400, damping: 20 }}
-                className="bg-white dark:bg-[#1e1e1e] rounded-2xl p-5 shadow-lg border border-gray-200 dark:border-zinc-800 flex flex-col space-y-3 overflow-hidden"
+                layout="position"
+                variants={m3ListItemVariants}
+                initial="initial"
+                animate="animate"
+                exit="exit"
+                className="bg-white dark:bg-[#1e1e1e] rounded-2xl p-5 shadow-lg border border-gray-200 dark:border-zinc-800 flex flex-col space-y-3"
               >
                 <div className="flex justify-between items-start">
                 <h3 className="text-lg font-bold text-gray-900 dark:text-white">{student.name}</h3>
                 <div className="flex items-center space-x-1">
                   <motion.button 
-                    whileTap={{ scale: 0.9 }}
+                    whileTap={M3_TAP}
+                    transition={M3_SPRING.press}
                     onClick={() => handleEditStudent(student)} 
-                    className="p-2 text-gray-500 dark:text-zinc-400 hover:text-primary transition-colors"
+                    className="p-2 rounded-full text-gray-500 dark:text-zinc-400 hover:text-primary hover:bg-primary/10 m3-pressable"
                   >
                     <Edit2 className="w-4 h-4" />
                   </motion.button>
                   <motion.button 
-                    whileTap={{ scale: 0.9 }}
+                    whileTap={M3_TAP}
+                    transition={M3_SPRING.press}
                     onClick={() => handleDeleteStudent(student.id)} 
-                    className="p-2 text-gray-500 dark:text-zinc-400 hover:text-danger transition-colors"
+                    className="p-2 rounded-full text-gray-500 dark:text-zinc-400 hover:text-danger hover:bg-red-500/10 m3-pressable"
                   >
                     <Trash2 className="w-4 h-4" />
                   </motion.button>
@@ -284,6 +284,6 @@ export default function StudentsScreen() {
         </AnimatePresence>
         )}
       </div>
-    </motion.div>
+    </div>
   );
 }

@@ -3,6 +3,12 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { List, Trash2 } from 'lucide-react';
 import { format } from 'date-fns';
 import type { Session } from '../context/UserContext';
+import {
+  M3_SPRING,
+  M3_TAP,
+  m3CardVariants,
+  m3ListItemVariants,
+} from '../lib/motion';
 
 interface RecentActivityListProps {
   sessions: Session[];
@@ -19,9 +25,10 @@ const RecentActivityList = memo(function RecentActivityList({
 
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.98 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ type: 'spring', stiffness: 400, damping: 20, delay: 0.25 }}
+      custom={4}
+      variants={m3CardVariants}
+      initial="initial"
+      animate="animate"
       className="bg-white dark:bg-[#1e1e1e] rounded-2xl p-6 shadow-lg border border-gray-200 dark:border-zinc-800 space-y-4"
     >
       <div className="flex items-center space-x-2 text-gray-900 dark:text-white mb-4">
@@ -34,16 +41,16 @@ const RecentActivityList = memo(function RecentActivityList({
         </p>
       ) : (
         <div className="space-y-3">
-          <AnimatePresence initial={false}>
+          <AnimatePresence initial={false} mode="popLayout">
             {recentSessions.map((session) => (
               <motion.div
                 key={session.id}
-                layout
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95, height: 0, marginBottom: 0 }}
-                transition={{ type: 'spring', stiffness: 400, damping: 20 }}
-                className="flex items-center justify-between p-4 bg-gray-100 dark:bg-zinc-900 rounded-xl border border-gray-200 dark:border-zinc-800 overflow-hidden"
+                layout="position"
+                variants={m3ListItemVariants}
+                initial="initial"
+                animate="animate"
+                exit="exit"
+                className="flex items-center justify-between p-4 bg-gray-100 dark:bg-zinc-900 rounded-xl border border-gray-200 dark:border-zinc-800"
               >
                 <div>
                   <p className="text-sm font-bold text-gray-900 dark:text-white">
@@ -60,9 +67,10 @@ const RecentActivityList = memo(function RecentActivityList({
                 </div>
                 <div className="flex items-center space-x-2">
                   <motion.button
-                    whileTap={{ scale: 0.9 }}
+                    whileTap={M3_TAP}
+                    transition={M3_SPRING.press}
                     onClick={() => onDeleteSession(session.id)}
-                    className="p-2 text-gray-500 dark:text-zinc-400 hover:text-danger transition-colors"
+                    className="p-2 rounded-full text-gray-500 dark:text-zinc-400 hover:text-danger hover:bg-red-500/10 m3-pressable"
                     title="Delete Session"
                     aria-label="Delete Session"
                   >
@@ -79,4 +87,3 @@ const RecentActivityList = memo(function RecentActivityList({
 });
 
 export default RecentActivityList;
-

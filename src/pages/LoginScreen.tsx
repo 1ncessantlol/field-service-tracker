@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, updateProfile } from 'firebase/auth';
 import { auth } from '../firebase';
 import { Mail, Lock, LogIn, UserPlus, User, Eye, EyeOff } from 'lucide-react';
+import { M3_SPRING, M3_TAP, m3DialogVariants } from '../lib/motion';
 
 export default function LoginScreen() {
   const [isLogin, setIsLogin] = useState(true);
@@ -49,9 +50,9 @@ export default function LoginScreen() {
   return (
     <div className="flex flex-col items-center justify-center h-screen p-6">
       <motion.div 
-        initial={{ opacity: 0, scale: 0.98 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ type: "spring", stiffness: 400, damping: 20 }}
+        variants={m3DialogVariants}
+        initial="initial"
+        animate="animate"
         className="w-full max-w-sm bg-white dark:bg-[#1e1e1e] rounded-3xl p-8 shadow-2xl border border-gray-200 dark:border-zinc-800"
       >
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white text-center mb-8">
@@ -120,10 +121,9 @@ export default function LoginScreen() {
 
           <motion.button
             type="submit"
-            whileTap={{ scale: 0.96 }}
-            whileHover={{ scale: 1.02 }}
-            transition={{ type: "spring", stiffness: 400, damping: 20 }}
-            className="w-full py-3.5 bg-primary text-white dark:text-[#121212] font-bold rounded-xl hover:bg-primaryHover transition-colors flex items-center justify-center space-x-2"
+            whileTap={M3_TAP}
+            transition={M3_SPRING.press}
+            className="w-full py-3.5 bg-primary text-white dark:text-[#121212] font-bold rounded-xl hover:bg-primaryHover m3-pressable flex items-center justify-center space-x-2"
           >
             {isResettingPassword ? <Mail className="w-5 h-5" /> : (isLogin ? <LogIn className="w-5 h-5" /> : <UserPlus className="w-5 h-5" />)}
             <span>{isResettingPassword ? 'Send Reset Link' : (isLogin ? 'Sign In' : 'Sign Up')}</span>
