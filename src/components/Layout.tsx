@@ -152,37 +152,37 @@ export default function Layout() {
         initial={{ opacity: 0, y: -12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: M3_DURATION.medium1, ease: M3_EASING.emphasizedDecelerate }}
-        className="fixed inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] z-40 mx-auto w-[92%] max-w-2xl rounded-full px-4 py-2.5 flex items-center justify-between bg-white/80 dark:bg-zinc-900/80 backdrop-blur-md border border-gray-200/80 dark:border-zinc-800/80 shadow-lg shadow-black/5 dark:shadow-black/30"
+        className="fixed inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] z-40 mx-auto w-[92%] max-w-2xl rounded-full px-4 py-2.5 flex items-center justify-between bg-white/60 dark:bg-zinc-900/60 backdrop-blur-xl backdrop-saturate-150 border border-black/10 dark:border-white/15 shadow-[0_8px_28px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.65)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.12)]"
       >
         <div className="flex items-center space-x-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-full bg-primary/10 dark:bg-primary/15 flex items-center justify-center shrink-0">
-            <UserCircle className="w-5 h-5 text-primary" />
+          <div className="w-8 h-8 rounded-full bg-primary/15 dark:bg-primary/20 flex items-center justify-center shrink-0">
+            <UserCircle className="w-5 h-5 text-amber-600 dark:text-primary" />
           </div>
           <div className="flex flex-col min-w-0">
-            <span className="text-sm font-bold text-gray-900 dark:text-white truncate max-w-[155px] sm:max-w-[240px] leading-tight">
+            <span className="text-sm font-bold text-gray-950 dark:text-white truncate max-w-[155px] sm:max-w-[240px] leading-tight">
               {user?.displayName || user?.email || 'User'}
             </span>
             <div className="flex items-center space-x-1 mt-0.5">
               {isOnline ? (
                 hasPendingWrites ? (
                   <>
-                    <RefreshCw className="w-3 h-3 text-amber-500 animate-spin shrink-0" />
-                    <span className="text-[10px] text-amber-500 font-bold uppercase tracking-wider leading-none">
+                    <RefreshCw className="w-3 h-3 text-amber-600 dark:text-amber-400 animate-spin shrink-0" />
+                    <span className="text-[10px] text-amber-700 dark:text-amber-400 font-bold uppercase tracking-wider leading-none">
                       Syncing
                     </span>
                   </>
                 ) : (
                   <>
-                    <Cloud className="w-3 h-3 text-green-500 shrink-0" />
-                    <span className="text-[10px] text-green-500 font-bold uppercase tracking-wider leading-none">
+                    <Cloud className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-bold uppercase tracking-wider leading-none">
                       Synced
                     </span>
                   </>
                 )
               ) : (
                 <>
-                  <CloudOff className="w-3 h-3 text-danger shrink-0" />
-                  <span className="text-[10px] text-danger font-bold uppercase tracking-wider leading-none">
+                  <CloudOff className="w-3 h-3 text-red-600 dark:text-red-400 shrink-0" />
+                  <span className="text-[10px] text-red-700 dark:text-red-400 font-bold uppercase tracking-wider leading-none">
                     Offline
                   </span>
                 </>
@@ -194,7 +194,7 @@ export default function Layout() {
         <div className="flex items-center space-x-1 shrink-0">
           <motion.button
             onClick={handleToggleTheme}
-            className="p-2 rounded-full text-gray-600 dark:text-zinc-300 hover:text-primary hover:bg-gray-100/80 dark:hover:bg-zinc-800/80 m3-pressable relative w-9 h-9 flex items-center justify-center"
+            className="p-2 rounded-full text-gray-800 dark:text-zinc-200 hover:text-amber-600 dark:hover:text-primary hover:bg-black/5 dark:hover:bg-white/10 m3-pressable relative w-9 h-9 flex items-center justify-center"
             aria-label="Toggle dark mode"
             whileTap={M3_TAP}
             transition={M3_SPRING.press}
@@ -218,8 +218,8 @@ export default function Layout() {
             className={({ isActive }: any) =>
               `p-2 rounded-full m3-pressable flex items-center justify-center w-9 h-9 ${
                 isActive
-                  ? 'bg-primary/15 text-primary'
-                  : 'text-gray-600 dark:text-zinc-300 hover:text-primary hover:bg-gray-100/80 dark:hover:bg-zinc-800/80'
+                  ? 'bg-primary/20 text-amber-700 dark:text-primary'
+                  : 'text-gray-800 dark:text-zinc-200 hover:text-amber-600 dark:hover:text-primary hover:bg-black/5 dark:hover:bg-white/10'
               }`
             }
             title="Settings"
@@ -231,7 +231,7 @@ export default function Layout() {
           </MotionNavLink>
           <motion.button
             onClick={logout}
-            className="p-2 rounded-full text-gray-600 dark:text-zinc-300 hover:text-danger hover:bg-red-50/80 dark:hover:bg-red-950/40 m3-pressable flex items-center justify-center w-9 h-9"
+            className="p-2 rounded-full text-gray-800 dark:text-zinc-200 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/10 m3-pressable flex items-center justify-center w-9 h-9"
             title="Log Out"
             aria-label="Log Out"
             whileTap={M3_TAP}
@@ -310,7 +310,7 @@ export default function Layout() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: M3_DURATION.medium1, ease: M3_EASING.emphasizedDecelerate }}
-            className="rounded-full bg-white/80 dark:bg-zinc-900/80 backdrop-blur-md border border-gray-200/80 dark:border-zinc-800/80 shadow-xl shadow-black/10 dark:shadow-black/40 p-1.5"
+            className="rounded-full bg-white/60 dark:bg-zinc-900/60 backdrop-blur-xl backdrop-saturate-150 border border-black/10 dark:border-white/15 shadow-[0_12px_36px_rgba(0,0,0,0.14),inset_0_1px_0_rgba(255,255,255,0.65)] dark:shadow-[0_14px_40px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.14)] p-1.5"
           >
             <div className="flex items-center gap-0.5 sm:gap-1">
               {NAV_ITEMS.map(({ to, label, icon: Icon }) => {
@@ -325,18 +325,22 @@ export default function Layout() {
                     className={`relative flex flex-col items-center justify-center rounded-full px-2.5 sm:px-4 py-1.5 min-w-[54px] sm:min-w-[68px] transition-colors duration-150 select-none ${
                       isActive
                         ? 'text-zinc-950'
-                        : 'text-gray-600 dark:text-zinc-400 hover:text-gray-900 dark:hover:text-white'
+                        : 'text-gray-800 dark:text-zinc-200 hover:text-gray-950 dark:hover:text-white'
                     }`}
                   >
                     {isActive && (
                       <motion.span
                         layoutId="activeBottomNavPill"
                         transition={M3_SPRING.spatialFast}
-                        className="absolute inset-0 rounded-full bg-primary shadow-sm shadow-primary/30"
+                        className="absolute inset-0 rounded-full bg-primary shadow-sm shadow-primary/35"
                       />
                     )}
                     <Icon className="relative z-10 w-5 h-5" />
-                    <span className="relative z-10 text-[10px] sm:text-[11px] font-semibold leading-tight mt-0.5 whitespace-nowrap">
+                    <span
+                      className={`relative z-10 text-[10px] sm:text-[11px] leading-tight mt-0.5 whitespace-nowrap ${
+                        isActive ? 'font-bold' : 'font-semibold'
+                      }`}
+                    >
                       {label}
                     </span>
                   </MotionNavLink>
